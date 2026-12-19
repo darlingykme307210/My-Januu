@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>For My Januu</title>
+
+    <style>
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #50335e;
+            text-align: center;
+            background: linear-gradient(135deg, #f0dcff, #ffd9eb);
+            background-attachment: fixed;
+        }
+
+        h1, h2 {
+            font-family: Georgia, serif;
+            color: #743f85;
+        }
+
+        p { line-height: 1.8; }
+
+        .screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .box {
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            border: 2px solid #dfbdf3;
+            border-radius: 30px;
+            background: #fff9fc;
+            box-shadow: 0 15px 40px #a278b633;
+        }
+
+        .cat {
+            width: 230px;
+            max-width: 85%;
+            border-radius: 20px;
+            mix-blend-mode: multiply;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 12px 0;
+            border: none;
+            border-radius: 16px;
+            background: #dbb8f6;
+            color: #50335e;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #f2b9d8; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #d7b7ea;
+            border-radius: 14px;
+            background: #fffafd;
+            color: #50335e;
+            font: inherit;
+        }
+
+        textarea { resize: vertical; }
+
+        .message {
+            color: #a34372;
+            font-weight: bold;
+        }
+
+        .letter-page {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .hero {
+            padding: 45px 20px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #dfc4ff, #ffd4e7);
+        }
+
+        .hero h1 {
+            font-size: clamp(44px, 8vw, 80px);
+            margin: 15px 0;
+        }
+
+        /* Closed letter */
+
+        .envelope {
+            position: relative;
+            isolation: isolate;
+            width: 270px;
+            max-width: 100%;
+            height: 155px;
+            margin: 30px auto 10px;
+            overflow: hidden;
+            border: 2px solid #c596c9;
+            border-radius: 12px;
+            background: #f7cce0;
+            box-shadow: 0 10px 20px #80558d33;
+            transition: transform 0.2s;
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 65%;
+            background: linear-gradient(#ffe5ef, #e8a9ca);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            z-index: -1;
+        }
+
+        .envelope:hover {
+            transform: translateY(-4px);
+            background: #ffd9e9;
+        }
+
+        .envelope-label {
+            display: inline-block;
+            margin-top: 72px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #fff3f8;
+            font-family: Georgia, serif;
+        }
+
+        /* Unrolling letter */
+
+        .scroll-wrap {
+            position: relative;
+            margin: 32px 0;
+            --roll-time: 1.8s;
+        }
+
+        .scroll-paper {
+            position: relative;
+            padding: 38px 32px;
+            border: 1px solid #dbbbd0;
+            border-radius: 10px;
+            background: #fff8ed;
+            box-shadow: 0 12px 25px #82567b2b;
+            text-align: left;
+        }
+
+        .scroll-paper::before,
+        .scroll-paper::after {
+            content: "";
+            position: absolute;
+            left: -5px;
+            right: -5px;
+            height: 20px;
+            border: 1px solid #d6b2bb;
+            border-radius: 14px;
+            background: linear-gradient(
+                to bottom,
+                #d9b8bc,
+                #fff8e9 38%,
+                #f3d6c6 75%,
+                #c9a3ad
+            );
+        }
+
+        .scroll-paper::before { top: -8px; }
+        .scroll-paper::after { bottom: -8px; }
+
+        .scroll-paper p {
+            font-family: Georgia, serif;
+            font-size: 18px;
+            line-height: 1.95;
+        }
+
+        .unrolling .scroll-paper {
+            animation: unroll var(--roll-time) ease-in-out both;
+        }
+
+        .moving-roll {
+            display: none;
+            position: absolute;
+            left: -5px;
+            right: -5px;
+            height: 22px;
+            border: 1px solid #c49ca8;
+            border-radius: 16px;
+            background: linear-gradient(
+                to bottom,
+                #cfabb5,
+                #fff8e9 35%,
+                #edcaba 75%,
+                #c59daa
+            );
+            pointer-events: none;
+        }
+
+        .unrolling .moving-roll {
+            display: block;
+            animation: rollDown var(--roll-time) ease-in-out both;
+        }
+
+        @keyframes unroll {
+            from { clip-path: inset(0 0 99% 0); }
+            to   { clip-path: inset(0 0 0 0); }
+        }
+
+        @keyframes rollDown {
+            from { top: 0; }
+            to   { top: calc(100% - 22px); }
+        }
+
+        .divider {
+            border: none;
+            border-top: 2px solid #e1c9bc;
+            margin: 28px 0;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .card {
+            padding: 18px;
+            border-radius: 22px;
+            background: #fff4fa;
+        }
+
+        .card img {
+            width: 130px;
+            max-width: 100%;
+            height: 130px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .reply-box, .last {
+            margin: 28px 0;
+            padding: 25px;
+            border-radius: 25px;
+            background: #f1e1ff;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .last { background: #f5dcf0; }
+
+        footer {
+            padding: 25px;
+            color: #80588b;
+        }
+
+        @media (max-width: 600px) {
+            .box, .scroll-paper { padding: 24px 18px; }
+            .cards { grid-template-columns: 1fr; }
+            .scroll-paper p { font-size: 16px; }
+            .letter-page { padding: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .unrolling .scroll-paper,
+            .unrolling .moving-roll {
+                animation: none;
+            }
+
+            .unrolling .moving-roll { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- STEP 1 -->
+
+    <section class="screen" id="nameScreen">
+        <div class="box">
+
+            <img class="cat"
+                src="https://i.pinimg.com/236x/d6/f1/2c/d6f12ce065882963d98487d4d3ff2143.jpg"
+                alt="Cat with a pink bow">
+
+            <h1>Who are you?</h1>
+            <p>Choose the correct name.</p>
+
+            <button onclick="chooseName(true)">My Januu</button>
+            <button onclick="chooseName(false)">Bachaww</button>
+            <button onclick="chooseName(false)">Janeman</button>
+
+            <p class="message" id="nameMessage" role="status"></p>
+        </div>
+    </section>
+
+    <!-- STEP 2 -->
+
+    <section class="screen" id="codeScreen" hidden>
+        <div class="box">
+
+            <img class="cat"
+                src="https://i.pinimg.com/236x/27/68/70/276870274e02907323c9a98edac4e511.jpg"
+                alt="Shy kitten">
+
+            <h1>Guess the Code</h1>
+            <p>Enter the 6-digit code to open your surprise.</p>
+
+            <form onsubmit="checkCode(event)">
+                <input
+                    type="text"
+                    id="codeInput"
+                    aria-label="Six-digit code"
+                    placeholder="Enter code"
+                    inputmode="numeric"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    required
+                >
+
+                <button type="submit">Open My Surprise</button>
+            </form>
+
+            <p class="message" id="codeMessage" role="status"></p>
+            <button onclick="backToNames()">Back</button>
+        </div>
+    </section>
+
+    <!-- STEP 3 -->
+
+    <main class="letter-page" id="letterPage" hidden>
+
+        <section class="hero">
+
+            <img class="cat"
+                src="https://i.pinimg.com/236x/d6/f1/2c/d6f12ce065882963d98487d4d3ff2143.jpg"
+                alt="Cat with a pink bow">
+
+            <h1>I Miss You So Much</h1>
+            <p>A little page made with love, just for you.</p>
+
+            <button
+                class="envelope"
+                id="readButton"
+                aria-expanded="false"
+                aria-controls="letterWrap"
+                onclick="toggleLetter()"
+            >
+                <span class="envelope-label">Read My Letter</span>
+            </button>
+
+        </section>
+
+        <!-- SCROLL LETTER -->
+
+        <div class="scroll-wrap" id="letterWrap" hidden>
+
+            <section class="scroll-paper">
+
+                <h2>Dear Januu,</h2>
+
+                <!-- PARAGRAPH 1 -->
+
+                <p>
+                    I miss you so much, more than I can ever properly
+                    explain in words. Sometimes I find myself thinking
+                    about you for no reason at all, and suddenly I wish
+                    you were right here beside me. I miss our conversations,
+                    your laugh, your voice, and all those little moments
+                    we spend together. Even the simplest things remind
+                    me of you, and I find myself smiling whenever that
+                    happens. You have become such a special part of my
+                    life, and I feel so grateful for every moment we share.
+                    I wish I could see you right now, sit beside you,
+                    hold your hand, and tell you how much you mean to me.
+                    There are so many things I want to tell you, so many
+                    moments I wish we could experience together, and so
+                    many memories I still want us to create. Whenever I
+                    have a long or difficult day, talking to you makes
+                    everything feel a little lighter. I hope you always
+                    remember how deeply I care about you and how much
+                    happiness you bring into my life. No matter how busy
+                    my day gets, I always find a moment to think of you.
+                    I’m counting down the days until I see you again.
+                    Until then, just know that I miss you, I cherish you,
+                    and I feel so lucky to have you in my life.
+                </p>
+
+                <hr class="divider">
+
+                <!-- PARAGRAPH 2 -->
+
+                <p>
+                    I miss you so much, and I wish I could tell you how
+                    much you’ve been on my mind lately. Sometimes I
+                    find myself opening our chat just to read our old
+                    messages, and I end up smiling at my screen because
+                    of all the little moments we’ve shared. I wish you
+                    were here beside me right now so I could look into
+                    your eyes and tell you how much you mean to me.
+                    There are feelings in my heart that I struggle to
+                    put into words, and missing you is one of them.
+                    I miss your voice, your smile, your laughter, and
+                    the way talking to you can make an ordinary day
+                    feel so special. I miss having those conversations
+                    where we lose track of time and talk about everything
+                    that comes to mind. Even when I’m busy, something
+                    small will remind me of you, and for a moment I wish
+                    I could share it with you. Sometimes I wish I could
+                    pause everything and spend a little more time with
+                    you, listening to your stories and telling you all
+                    the things I’ve been keeping in my heart. I hope
+                    you know how precious your happiness is to me.
+                    I want to hear about the things that make you smile,
+                    the things you’re excited about, and even the days
+                    when everything feels tiring. You deserve someone
+                    who listens to you with kindness, and I hope you
+                    always feel heard when you talk to me. There’s
+                    something so comforting about being able to be
+                    myself around you. I don’t have to think so hard
+                    about every word, and I love the feeling of being
+                    understood. I still think about the little things
+                    you’ve said that made me feel cared for. You might
+                    not even remember them, but I do, and they mean more
+                    to me than you probably realize. If I could give you
+                    anything at this moment, I’d give you a long, warm
+                    hug and enough time to say everything I’ve been
+                    wanting to say. I’d tell you how grateful I am for
+                    your kindness and how much I appreciate the person
+                    you are. I’d tell you that seeing you happy makes
+                    me happy too, and that I hope you always have reasons
+                    to smile. I wish I could be there to ask you how
+                    your day went, hear every little detail, and laugh
+                    with you over something silly. I miss the simple
+                    things so much, especially the conversations that
+                    seem to go on forever and the comfortable moments
+                    when neither of us has much to say. Those are the
+                    memories I hold close to my heart. Sometimes I wonder
+                    what you’re doing and whether you’ve had enough rest
+                    or eaten something good. I hope life has been treating
+                    you gently. I hope you’re finding little moments of
+                    peace even when the day gets busy. Please remember
+                    that you deserve kindness and care, especially when
+                    you’re having a difficult day. I wish you could see
+                    how much warmth your presence brings into my life.
+                    When I think about the time we’ve spent together,
+                    I feel grateful that I got to know you. There are
+                    still so many things I’d love to learn about you,
+                    like the dreams you have for your future, the memories
+                    that make you laugh, and all the little things that
+                    make you who you are. I hope we get plenty of time
+                    to share those stories and make new memories together.
+                    I want to remember more of our laughter, take more
+                    pictures together, and enjoy the kind of days we’ll
+                    look back on and feel happy about. I miss you most
+                    when I have something to tell you and wish I could
+                    say it face to face. Sometimes I rehearse the words
+                    in my head, imagining how I’d tell you all of this
+                    when we meet again. I think I’d probably get a little
+                    emotional, because I have so much appreciation for
+                    you and so much I want you to know. I hope you never
+                    feel like you have to pretend to be okay around me.
+                    You can have quiet days, tired days, and days when
+                    you need some space. I care about you through all of
+                    them. I’m proud of the effort you put into your life,
+                    even when things are hard, and I hope you remember
+                    to be proud of yourself too. The distance makes me
+                    appreciate our time together even more. I’m looking
+                    forward to seeing your smile again, hearing your voice
+                    without having to wait for a message, and spending a
+                    little time together without rushing. Until then,
+                    I’ll keep enjoying our conversations and thinking
+                    fondly of the moments we’ve shared. I miss you on
+                    the busy days, on the peaceful days, and especially
+                    in those quiet moments when I wish you could be here.
+                    Thank you for every kind word, every laugh, and every
+                    time you’ve made me feel understood. You have a very
+                    special place in my heart, and I’m glad I get to
+                    tell you that. I love you, and I hope this message
+                    reminds you how deeply I care about you. I can’t
+                    wait until we see each other again.
+                </p>
+
+                <h2>With love, always</h2>
+
+            </section>
+
+            <div class="moving-roll" aria-hidden="true"></div>
+
+        </div>
+
+        <!-- CONTENT AFTER OPENING THE LETTER -->
+
+        <div id="afterLetter" hidden>
+
+            <h1>The Things I Miss</h1>
+
+            <section class="cards">
+
+                <div class="card">
+                    <img
+                        src="https://i.pinimg.com/236x/d6/f1/2c/d6f12ce065882963d98487d4d3ff2143.jpg"
+                        alt="Cat with bow">
+                    <h2>Your Smile</h2>
+                    <p>I miss seeing your smile and hearing your laughter.</p>
+                </div>
+
+                <div class="card">
+                    <img
+                        src="https://i.pinimg.com/236x/27/68/70/276870274e02907323c9a98edac4e511.jpg"
+                        alt="Shy kitten">
+                    <h2>Your Voice</h2>
+                    <p>I miss our conversations and hearing about your day.</p>
+                </div>
+
+                <div class="card">
+                    <img
+                        src="https://i.pinimg.com/236x/6c/6e/3e/6c6e3e52602f5f1035a58001be32497c.jpg"
+                        alt="Cat with flowers">
+                    <h2>Our Moments</h2>
+                    <p>I miss the little memories we make together.</p>
+                </div>
+
+            </section>
+
+            <!-- FEELINGS FORM -->
+
+            <section class="reply-box">
+
+                <h2>How Did You Feel After Reading This?</h2>
+                <p>Choose a feeling or write your own answer.</p>
+
+                <form
+                    id="feelingsForm"
+                    action="https://formspree.io/f/meakllqp"
+                    method="POST"
+                >
+
+                    <label for="feeling">Choose your feeling</label>
+
+                    <select id="feeling" name="Feeling">
+                        <option value="">Select an option</option>
+                        <option value="Happy">Happy</option>
+                        <option value="Emotional">Emotional</option>
+                        <option value="I miss you too">I miss you too</option>
+                        <option value="Loved">Loved</option>
+                        <option value="Something else">Something else</option>
+                    </select>
+
+                    <label for="reply">Who am I to you?</label>
+
+                    <textarea
+                        id="reply"
+                        name="My answer"
+                        rows="6"
+                        maxlength="3000"
+                        placeholder="Write your answer here..."
+                    ></textarea>
+
+                    <p class="message" id="replyError" role="status"></p>
+
+                    <p>
+                        When you send your answer, it goes to the page
+                        owner through Formspree.
+                    </p>
+
+                    <button type="submit">Send My Answer</button>
+
+                </form>
+
+            </section>
+
+            <!-- LAST NOTE -->
+
+            <section class="last">
+
+                <h2>Until We Meet Again</h2>
+
+                <button onclick="showLastNote()">
+                    Open One Last Note
+                </button>
+
+                <p id="lastNote" hidden>
+                    You mean more to me than words can express. Every moment with you holds a special place in my heart. I love you so much. Please always take care of yourself. ❤️
+
+                </p>
+
+            </section>
+
+            <footer>Made with love</footer>
+
+        </div>
+
+    </main>
+
+    <script>
+        const SECRET_CODE = "307210";
+
+        let letterOpened = false;
+        let answerSubmitted = false;
+
+        function chooseName(correct) {
+            if (correct) {
+                document.getElementById("nameScreen").hidden = true;
+                document.getElementById("codeScreen").hidden = false;
+                document.getElementById("codeInput").focus();
+            } else {
+                document.getElementById("nameMessage").textContent =
+                    "Try again!";
+            }
+        }
+
+        function checkCode(event) {
+            event.preventDefault();
+
+            const enteredCode =
+                document.getElementById("codeInput").value.trim();
+
+            if (enteredCode === SECRET_CODE) {
+                document.getElementById("codeScreen").hidden = true;
+                document.getElementById("letterPage").hidden = false;
+
+                letterOpened = true;
+                window.scrollTo(0, 0);
+            } else {
+                document.getElementById("codeMessage").textContent =
+                    "Wrong code! Try again darling.";
+            }
+        }
+
+        function backToNames() {
+            document.getElementById("codeScreen").hidden = true;
+            document.getElementById("nameScreen").hidden = false;
+            document.getElementById("codeInput").value = "";
+            document.getElementById("codeMessage").textContent = "";
+            document.getElementById("nameMessage").textContent = "";
+        }
+
+        // Open the letter with the rolling animation
+
+        function toggleLetter() {
+            const wrap = document.getElementById("letterWrap");
+            const after = document.getElementById("afterLetter");
+            const button = document.getElementById("readButton");
+            const label = button.querySelector(".envelope-label");
+            const opening = wrap.hidden;
+
+            wrap.hidden = !opening;
+            after.hidden = !opening;
+
+            button.setAttribute("aria-expanded", String(opening));
+
+            if (opening) {
+                label.textContent = "Close My Letter";
+
+                const reducedMotion = window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                ).matches;
+
+                if (!reducedMotion) {
+                    wrap.classList.remove("unrolling");
+                    void wrap.offsetWidth;
+                    wrap.classList.add("unrolling");
+                }
+
+                wrap.scrollIntoView({
+                    behavior: reducedMotion ? "auto" : "smooth",
+                    block: "start"
+                });
+
+            } else {
+                wrap.classList.remove("unrolling");
+                label.textContent = "Read My Letter";
+            }
+        }
+
+        document.querySelector(".scroll-paper")
+            .addEventListener("animationend", function() {
+                document.getElementById("letterWrap")
+                    .classList.remove("unrolling");
+            });
+
+        function showLastNote() {
+            const note = document.getElementById("lastNote");
+            note.hidden = !note.hidden;
+        }
+
+        // Send the reply through Formspree
+
+        document.getElementById("feelingsForm")
+            .addEventListener("submit", function(event) {
+
+                const feeling =
+                    document.getElementById("feeling").value;
+
+                const reply =
+                    document.getElementById("reply").value.trim();
+
+                const error =
+                    document.getElementById("replyError");
+
+                if (!feeling && !reply) {
+                    event.preventDefault();
+                    error.textContent =
+                        "Choose a feeling or write an answer first.";
+                    return;
+                }
+
+                error.textContent = "";
+                answerSubmitted = true;
+            });
+
+        // Browsers may show a leave warning
+
+        window.addEventListener("beforeunload", function(event) {
+            if (letterOpened && !answerSubmitted) {
+                event.preventDefault();
+                event.returnValue = "";
+            }
+        });
+    </script>
+
+</body>
+</html>
